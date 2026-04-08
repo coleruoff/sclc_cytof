@@ -138,6 +138,8 @@ sce <- prepData(final_flowset, panel = marker_info, md=metadata_to_use, features
 
 sce$tarla[which(sce$tarla == "NA ")] <- NA
 
+dir.create("data/cytof_objects/")
+
 saveRDS(sce, "data/cytof_objects/sclc_all_samples_object_no_qc.rds")
 
 
