@@ -41,7 +41,7 @@ all_experiments <- all_experiments[!grepl("old",all_experiments)]
 # Meta-data: marker information
 ################################################################################
 
-marker_info <- read.csv("data/cytof_panel_info.csv")
+marker_info <- read.csv("data/cytof_panel_tables/sclc_primary_panel.csv")
 marker_info <- data.frame(marker_info, stringsAsFactors = FALSE)
 
 markers_to_use <- marker_info$fcs_colname
@@ -109,7 +109,7 @@ names(final_flowset@frames)[!names(final_flowset@frames) %in% all_metadata$filen
 ################################################################################
 # Only retain files/samples that appear in both flowset and metadata
 ################################################################################
-pe_samples_to_keep <- c("SC443-1P")
+# pe_samples_to_keep <- c("SC443-1P")
 
 # Filter out non-blood samples
 # all_metadata <- all_metadata[all_metadata$sample_type == "blood" | all_metadata$collection_id %in% pe_samples_to_keep,]
@@ -118,7 +118,6 @@ all_metadata <- all_metadata[all_metadata$sample_type == "blood",]
 files_to_keep <- intersect(all_metadata$filenames,names(final_flowset@frames))
 
 final_flowset <- final_flowset[files_to_keep]
-
 
 metadata_to_use <- all_metadata %>% 
   dplyr::filter(filenames %in% files_to_keep)
