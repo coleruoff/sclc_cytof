@@ -13,7 +13,8 @@ time zone: America/Chicago
 tzcode source: internal
 
 attached base packages:
-[1] grid      stats4    stats     graphics  grDevices datasets  utils     methods   base     
+[1] grid      stats4    stats     graphics  grDevices datasets  utils     methods  
+[9] base     
 
 other attached packages:
  [1] lubridate_1.9.4             forcats_1.0.0               stringr_1.5.1              

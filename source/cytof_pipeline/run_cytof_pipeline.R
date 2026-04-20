@@ -44,7 +44,7 @@ run_cytof_pipeline_part1(OUTPUT_DIR,
 # Select CLUSTER1_K for initial clustering based on delta plot
 ################################################################################
 
-CLUSTER1_K <- 7
+CLUSTER1_K <- 8
 # (e.g. 'CLUSTER1_K 12')
 
 ################################################################################
@@ -63,7 +63,7 @@ run_cytof_pipeline_part2(OUTPUT_DIR = OUTPUT_DIR,
 # Select CLUSTER2_K for secondary clustering based on 2nd delta plot
 ################################################################################
 
-CLUSTER2_K <- 8
+CLUSTER2_K <- 5
 # (e.g. 'CLUSTER2_K 8')
 
 ################################################################################
@@ -78,12 +78,13 @@ run_cytof_pipeline_part3(OUTPUT_DIR,
                          CLUSTER_MARKERS,
                          HEATMAP_MARKERS,
                          CLUSTER2_K)
+
 ################################################################################
 # Select CTC_CLUSTERS based on expression profile heatmap
 # Heatmap saved here: 'figures/{experiment_name}_cancer_enriched_cluster_expression_heatmap.pdf'
 ################################################################################
 
-CTC_CLUSTERS <- c(8)
+CTC_CLUSTERS <- c(2,4,5)
 # (e.g. 'CTC_CLUSTERS <- c(1,2,3)')
 
 ################################################################################

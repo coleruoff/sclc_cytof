@@ -31,7 +31,7 @@ ctc_subtype_violin_plots <- function(sce,
   ################################################################################
   # Create boxplots for SCLC TFs in each subtype
   ################################################################################
-  p1_markers <- c("NeuroD1","ASCL1","POU2F3","p-Rb")
+  p1_markers <- c("NEUROD1","ASCL1","POU2F3","p-Rb")
   
   p1 <- create_marker_boxplots(ctcs,p1_markers,"subtype")
   

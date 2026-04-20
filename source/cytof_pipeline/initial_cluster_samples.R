@@ -24,6 +24,8 @@ initial_cluster_samples <- function(sce,
   ################################################################################
   markers_to_remove <- markers_to_use[which(!markers_to_use %in% rownames(sce))]
 
+  
+  
   if(length(markers_to_remove)>0){
     message(glue("{length(markers_to_remove)} CLUSTER_MARKERS not in all CyTOF runs."))
 

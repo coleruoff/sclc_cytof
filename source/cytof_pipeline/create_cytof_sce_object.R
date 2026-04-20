@@ -132,7 +132,10 @@ create_cytof_sce_object <- function(experiment_name = NULL,
     
     protein_names <- unname(curr_flowSet@frames[[curr_flowSet@phenoData@data$name[1]]]@parameters@data$desc)
     
-    # protein_names <- cleanup_marker_names(antigen_names)
+    if("ECAD" %in% protein_names & "TIGIT" %in% protein_names){
+      cat(glue("{curr_experiment}, has ecad and tigit\n\n"))
+    }
+    
     
     # Save current markers
     # all_markers_list[[curr_experiment]] <- colnames(curr_flowSet)
@@ -227,7 +230,7 @@ create_cytof_sce_object <- function(experiment_name = NULL,
   # construct SingleCellExperiment
   sce <- prepData(final_flowset, panel = marker_info, md=metadata_to_use, features = marker_info$fcs_colname,
                   md_cols = list(file = "filenames", id = "data_id", factors = factor_colnames),
-                  transform = T)
+                  transform = T, FACS = T)
   
   if(length(which(sce$tarla == "NA ")) > 0){
     sce$tarla[which(sce$tarla == "NA ")] <- NA
