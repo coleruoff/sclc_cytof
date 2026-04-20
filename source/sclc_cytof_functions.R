@@ -186,9 +186,13 @@ create_expression_heatmap <- function(sce, group, markers, curr_title="", scale=
   
   
   return(scaled_heatmap)
+  
+  
+  
+  
+  
  
 
-  
   # return(t(scaled_heatmap))
 }
 

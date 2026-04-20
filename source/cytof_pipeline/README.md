@@ -1,4 +1,50 @@
-# CyTOF Pipeline
+# [CyTOF Pipeline]{.underline}
+
+## How To Run Pipeline
+
+1.  Open *sclc_cytof/source/cytof_pipeline/run_cytof_pipeline.R*
+
+2.  Set variables for current run at top
+
+    -   *OUTPUT_DIR*
+
+    -   *EXPERIMENT_NAME*
+
+    -   *FCS_DATA_PATH*
+
+    -   *CYTOF_PANEL_PATH*
+
+    -   *METADATA_FILE*
+
+    -   *DOWNSAMPLE_QC*
+
+    -   *CLUSTER_MARKERS*
+
+    -   *HEATMAP_MARKERS*
+
+3.  Load pipeline functions
+
+    -   *source("source/cytof_pipeline/cytof_pipeline.R")*
+
+4.  Run part 1
+
+5.  Select CLUSTER1_K for initial clustering based on delta plot
+
+    -   Select value at elbow
+
+6.  Run part 2
+
+7.  Select CLUSTER2_K for secondary clustering based on 2nd delta plot
+
+    -   Select value at elbow
+
+8.  Run part 3
+
+9.  Select CTC_CLUSTERS based on expression profile heatmap
+
+    -   *figures/{experiment_name}\_cancer_enriched_cluster_expression_heatmap.pdf*
+
+10. Run part 4
 
 ## Data
 
@@ -24,9 +70,7 @@
 
     -   *figures/poorly_named_figures.pdf*
 
-## Steps
-
-All steps can be run at once using: *source/cytof_pipeline/run_cytof_pipeline.R*
+## Pipeline Steps
 
 0.  Make sure all samples you're about to run are in the metadata .csv file
     -   *source/cytof_pipeline/create_metadata_from_fcs_files.R* can be used to create metadata from properly labeled .fcs files.

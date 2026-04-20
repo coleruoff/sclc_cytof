@@ -1,4 +1,19 @@
-
+cleanup_marker_names <- function(names){
+  
+  og_names <- names
+  
+  names <- unname(sapply(names, function(x) {
+    ifelse(grepl("_",x),strsplit(x,"_")[[1]][2],x)
+  }))
+    
+  names <- gsub("-","",names)
+  
+  names[is.na(names)] <- og_names[is.na(names)] 
+  
+  
+  
+  return(toupper(names))
+}
 
 create_metadata <- function(files,experiment_id){
   
@@ -81,7 +96,12 @@ create_cytof_sce_object <- function(experiment_name = NULL,
   
   marker_info <- read.csv(cytof_panel_path)
   marker_info <- data.frame(marker_info, stringsAsFactors = FALSE)
-  markers_to_use <- marker_info$fcs_colname
+  
+  marker_info$antigen <- cleanup_marker_names(marker_info$antigen)
+  
+  marker_info$fcs_colname <- marker_info$antigen
+  
+  # markers_to_use <- marker_info$antigen
   
   ################################################################################
   # Read in all CyTOF files
@@ -101,8 +121,24 @@ create_cytof_sce_object <- function(experiment_name = NULL,
     
     curr_flowSet <- read.flowSet(curr_files, transformation = FALSE, truncate_max_range = FALSE)
     
+    curr_flowSet <- fsApply(curr_flowSet, function(ff) {
+      
+      ff@parameters@data$desc <- cleanup_marker_names(ff@parameters@data$desc)
+      colnames(ff) <- ff@parameters@data$desc
+      
+      return(ff)
+    })
+    
+    
+    protein_names <- unname(curr_flowSet@frames[[curr_flowSet@phenoData@data$name[1]]]@parameters@data$desc)
+    
+    # protein_names <- cleanup_marker_names(antigen_names)
+    
     # Save current markers
-    all_markers_list[[curr_experiment]] <- colnames(curr_flowSet)
+    # all_markers_list[[curr_experiment]] <- colnames(curr_flowSet)
+    all_markers_list[[curr_experiment]] <- protein_names
+    
+    # cat(sort(protein_names),"\n")
     
     # Append current flowset
     all_flowsets <- append(all_flowsets,curr_flowSet)
@@ -117,7 +153,7 @@ create_cytof_sce_object <- function(experiment_name = NULL,
   shared_markers <- Reduce(intersect, all_markers_list)
   
   marker_info <- marker_info %>% 
-    filter(fcs_colname %in% shared_markers)
+    filter(antigen %in% shared_markers)
   
   # Subset flowSet to include only selected markers
   # Apply subsetting to each flowFrame, use same markers for each experiment
@@ -139,6 +175,7 @@ create_cytof_sce_object <- function(experiment_name = NULL,
   all_metadata <- do.call(rbind, all_metadata)
   clinical_metadata <- read.csv(metadata_file)
   
+  
   # Select the clinical metadata rows and cols you want to keep
   # clinical_metadata <- clinical_metadata[,2:13]
   
@@ -153,7 +190,6 @@ create_cytof_sce_object <- function(experiment_name = NULL,
   # all_metadata$filenames <- sapply(all_metadata$filenames, FUN = function(x) strsplit(x, "/")[[1]][[4]])
   
   all_metadata$filenames <- sapply(all_metadata$filenames, FUN = function(x) strsplit(x, "experiment_[0-9]+/")[[1]][[2]])
-  
   
   ################################################################################
   # Check for missing data

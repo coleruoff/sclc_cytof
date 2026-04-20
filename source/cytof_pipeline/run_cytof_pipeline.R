@@ -1,105 +1,104 @@
-renv::restore()
-
-
-if (!dir.exists("figures/")) {
-  dir.create("figures/")
-}
-
-if (!dir.exists("data/")) {
-  dir.create("data/")
-  dir.create("data/cytof_objects")
-}
 ################################################################################
-# Process and QC
+# Set variables before running pipeline
 ################################################################################
-source("source/cytof_pipeline/process_samples.R")
 
-################################################################################
-# Identify cancer-enriched populations
-################################################################################
-source("source/cytof_pipeline/initial_cluster_samples.R")
-source("source/cytof_pipeline/cluster_differential_abundance.R")
+OUTPUT_DIR <- "data/cytof_objects/immune_runs"
+EXPERIMENT_NAME <- "immune_runs"
+FCS_DATA_PATH <- "data/cytof_raw_data/immune_panel_runs"
+CYTOF_PANEL_PATH <- "data/cytof_panel_tables/sclc_immune_panel.csv"
+METADATA_FILE <- "data/cytof_metadata.csv"
+DOWNSAMPLE_QC <- F
 
-source("source/cytof_pipeline/cluster1_heatmap.R")
-source("source/cytof_pipeline/cluster1_violin_plots.R")
+CLUSTER_MARKERS <- c("ASCL1", "NeuroD1", "POU2F3", "E-Cad", "EpCAM","MUC-1","Vimentin","p-YAP1",
+                     "KI67", "SSTR2","HLA-DR","TIGIT","IDO1", 
+                     "CD8a",  "CD14", "CD44", "CD38", "CD24", "CD3", "CD4", "CD11b", "CD33", "CD16")
+
+HEATMAP_MARKERS <- c("ASCL1", "NeuroD1", "POU2F3", "E-Cad", "EpCAM","MUC-1","Vimentin","p-YAP1",
+                     "KI67","p-Rb", "p53", "SSTR2","HLA-DR","TIGIT","IDO1", 
+                     "CD8a",  "CD14", "CD44", "CD38", "CD24", "CD3", "CD4", "CD11b", "CD33", "CD16")
 
 ################################################################################
-# CTC detection
 ################################################################################
-source("source/cytof_pipeline/ce_subclustering.R")
-source("source/cytof_pipeline/cluster2_heatmap.R")
-source("source/cytof_pipeline/cluster2_violin_plots.R")
+# PIPELINE
+################################################################################
+################################################################################
 
 ################################################################################
-# CTC analysis
+# Load pipeline functions
 ################################################################################
-source("source/cytof_pipeline/ctc_subtype_detection.R")
-source("source/cytof_pipeline/ctc_subtype_heatmap.R")
-source("source/cytof_pipeline/ctc_subtype_violin_plots.R")
+source("source/cytof_pipeline/cytof_pipeline.R")
 
-# source("source/preprint_scripts/non_ctc_subtype_detection_heatmap.R")
-# source("source/preprint_scripts/non_ctc_subtype_expression_heatmap.R")
-# source("source/preprint_scripts/non_ctc_subtype_expression_boxplots.R")
-# 
-# source("source/preprint_scripts/normal_subtype_detection_heatmap.R")
-# source("source/preprint_scripts/normal_subtype_expression_heatmap.R")
-# source("source/preprint_scripts/normal_subtype_expression_boxplots.R")
-# 
-# source("source/preprint_scripts/all_cells_subtype_treatment_status_three_comparison.R")
-# 
-# ################################################################################
-# # pRb of cell groups
-# ################################################################################
-# source("source/preprint_scripts/ctcs_vs_normal_cells_expression.R")
-# 
-# ################################################################################
-# # Treatment status analysis
-# ################################################################################
-# source("source/preprint_scripts/treatment_status_expr_boxplots.R")
-# source("source/preprint_scripts/treatment_status_expr_heatmap.R")
-# source("source/preprint_scripts/treatment_status_subtype_barplots.R")
-# 
-# ################################################################################
-# # Tarla analysis
-# ################################################################################
-# source("source/preprint_scripts/pre_post_tarla_expr_boxplots.R")
-# source("source/preprint_scripts/pre_post_tarla_expr_heatmap.R")
-# source("source/preprint_scripts/pre_post_tarla_subtype_barplots.R")
-# 
-# ################################################################################
-# # Longitudinal analysis
-# ################################################################################
-# source("source/preprint_scripts/longitudinal_subtype_barplots.R")
-# source("source/preprint_scripts/longitudinal_expression_heatmap.R")
-# 
-# source("source/preprint_scripts/ctc_subtype_treatment_proportion_barplot.R")
-# 
-# ################################################################################
-# # Alluvial Plots
-# ################################################################################
-# source("source/preprint_scripts/subtype_treatment_alluvial.R")
-# source("source/preprint_scripts/downsample_alluvial.R")
-# 
-# ################################################################################
-# # Downsampling analysis
-# ################################################################################
-# source("source/preprint_scripts/bootstrap_subtype_sampling.R")
-# source("source/preprint_scripts/downsampled_subtype_treatment_status_three_comparison.R")
-# source("source/preprint_scripts/downsampled_samples_subtype_barplots.R")
-# 
-# ################################################################################
-# # Xenograft samples plots
-# ################################################################################
-# source("source/preprint_scripts/xenograft_samples_barplots.R")
-# source("source/preprint_scripts/xenograft_samples_violin_plots.R")
-# source("source/preprint_scripts/xenograft_samples_heatmap.R")
-# 
-# # source("source/preprint_scripts/pleural_effusion_heatmap.R")
-# 
-# ################################################################################
-# # Calculate percent CTCs
-# ################################################################################
-# source("source/preprint_scripts/calc_percent_ctcs.R")
-# 
-# 
-# 
+################################################################################
+# PART 1
+################################################################################
+run_cytof_pipeline_part1(OUTPUT_DIR,
+                   EXPERIMENT_NAME,
+                   FCS_DATA_PATH,
+                   CYTOF_PANEL_PATH,
+                   METADATA_FILE,
+                   DOWNSAMPLE_QC,
+                   CLUSTER_MARKERS,
+                   HEATMAP_MARKERS)
+
+################################################################################
+# Select CLUSTER1_K for initial clustering based on delta plot
+################################################################################
+
+CLUSTER1_K <- 7
+# (e.g. 'CLUSTER1_K 12')
+
+################################################################################
+# PART 2
+################################################################################
+run_cytof_pipeline_part2(OUTPUT_DIR = OUTPUT_DIR,
+                         EXPERIMENT_NAME = EXPERIMENT_NAME,
+                         FCS_DATA_PATH = FCS_DATA_PATH,
+                         CYTOF_PANEL_PATH = CYTOF_PANEL_PATH,
+                         METADATA_FILE = METADATA_FILE,
+                         CLUSTER_MARKERS = CLUSTER_MARKERS,
+                         HEATMAP_MARKERS = HEATMAP_MARKERS,
+                         CLUSTER1_K = CLUSTER1_K)
+
+################################################################################
+# Select CLUSTER2_K for secondary clustering based on 2nd delta plot
+################################################################################
+
+CLUSTER2_K <- 8
+# (e.g. 'CLUSTER2_K 8')
+
+################################################################################
+# PART 3
+################################################################################
+run_cytof_pipeline_part3(OUTPUT_DIR,
+                         EXPERIMENT_NAME,
+                         FCS_DATA_PATH,
+                         CYTOF_PANEL_PATH,
+                         METADATA_FILE,
+                         DOWNSAMPLE_QC,
+                         CLUSTER_MARKERS,
+                         HEATMAP_MARKERS,
+                         CLUSTER2_K)
+################################################################################
+# Select CTC_CLUSTERS based on expression profile heatmap
+# Heatmap saved here: 'figures/{experiment_name}_cancer_enriched_cluster_expression_heatmap.pdf'
+################################################################################
+
+CTC_CLUSTERS <- c(8)
+# (e.g. 'CTC_CLUSTERS <- c(1,2,3)')
+
+################################################################################
+# PART 4
+################################################################################
+run_cytof_pipeline_part4(OUTPUT_DIR,
+                         EXPERIMENT_NAME,
+                         FCS_DATA_PATH,
+                         CYTOF_PANEL_PATH,
+                         METADATA_FILE,
+                         DOWNSAMPLE_QC,
+                         CLUSTER_MARKERS,
+                         HEATMAP_MARKERS,
+                         CTC_CLUSTERS)
+
+################################################################################
+# END
+################################################################################
