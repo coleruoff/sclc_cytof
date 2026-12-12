@@ -1,0 +1,59 @@
+---
+title: "ctc_subtype_proportion_run_concordance"
+output: html_document
+date: "2026-06-04"
+---
+
+Across longitudinal samples in a patient, does subtype change across timepoints stay the same across cytof runs?
+
+```{r setup, include=FALSE}
+source("source/sclc_cytof_functions.R")
+
+set.seed(42)
+```
+
+```{r}
+ctcs <- readRDS("data/cytof_objects/ctcs_with_subtype.rds")
+```
+
+```{r}
+
+
+multi_experiment_samples <- colData(ctcs) %>% 
+  as.data.frame() %>% 
+  count(collection_id,experiment_id) %>% 
+  count(collection_id) %>% 
+  filter(n>1) %>% 
+  pull(collection_id)
+  
+
+long_patients <- colData(ctcs) %>% 
+  as.data.frame() %>% 
+  count(patient_id,collection_id) %>% 
+  count(patient_id) %>% 
+  filter(n>1) %>% 
+  pull(patient_id)
+
+
+plot_df <- colData(ctcs) %>% 
+  as.data.frame() %>% 
+  filter(collection_id %in% multi_experiment_samples & patient_id %in% long_patients) %>% 
+  count(collection_id,experiment_id,subtype) %>% 
+  group_by(collection_id,experiment_id) %>% 
+  mutate(total=sum(n)) %>% 
+  mutate(freq= n/total)
+
+
+
+
+p <- ggplot(plot_df)+
+  geom_col(aes(x=experiment_id,y=freq,fill=subtype))+
+  geom_text(aes(x=experiment_id,y=1.03,label=total))+
+  facet_wrap(~collection_id,scales="free")
+
+
+ggsave("figures/temp.pdf",
+       p,
+       height=10,width=10)
+```
+

@@ -66,7 +66,7 @@ p1 <- ggplot(plot_df)+
 
 p1
 
-tiff("figures/downsampled_ctc_subtype_sample_proportion_barplots_tarla.tiff", width=300,height=100, units = "mm", res=600)
+pdf("figures/downsampled_ctc_subtype_sample_proportion_barplots_tarla.pdf", width=10,height=8)
 print(p1)
 dev.off()
 
@@ -119,7 +119,7 @@ p2 <- ggplot(plot_df)+
 
 p2
 
-tiff("figures/downsampled_all_cells_ctc_subtype_sample_proportion_barplots_tarla.tiff", width=300,height=100, units = "mm", res=600)
+pdf("figures/downsampled_all_cells_ctc_subtype_sample_proportion_barplots_tarla.pdf", width=10,height=8)
 print(p2)
 dev.off()
 

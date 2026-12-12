@@ -16,6 +16,8 @@ cancer_enriched <- readRDS("data/cytof_objects/cancer_enriched_with_clusters.rds
 ################################################################################
 markers_to_use <- c("ASCL1", "NeuroD1", "POU2F3", "DLL3", "Alcam", "E-Cad", "EpCAM", "MUC-1", "Vimentin", "Twist", "SLUG", "PD-L1", "p-YAP", "CD44", "CD24")
 
+
+# markers_to_use <- cleanup_marker_names(markers_to_use)
 scaled_heatmap <- create_expression_heatmap(cancer_enriched, "new_clusters", markers_to_use)
 
 col_fun = colorRamp2(c(-3, -1, 0, 1, 3), 
@@ -38,7 +40,7 @@ ht <- Heatmap(t(scaled_heatmap),column_names_rot = 0,col = col_fun,
 ################################################################################
 # Save figure
 ################################################################################
-tiff("figures/cancer_enriched_cluster_expression_heatmap.tiff", width=200,height=60, units = "mm", res=600)
+pdf("figures/cancer_enriched_cluster_expression_heatmap.pdf", width=10,height=6)
 print(ht)
 dev.off()
 

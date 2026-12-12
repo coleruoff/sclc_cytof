@@ -93,7 +93,7 @@ all_samples_ht <- draw(ht)
 #############################################################################
 # ALL SAMPLES
 #############################################################################
-tiff("figures/normal_subtype_heatmap.tiff", width=300,height=120, units = "mm", res=1000)
+pdf("figures/normal_subtype_heatmap.pdf", width=10,height=6)
 print(all_samples_ht)
 dev.off()
 

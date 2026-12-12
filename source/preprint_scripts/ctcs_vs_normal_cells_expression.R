@@ -94,15 +94,25 @@ p2 <- ggviolin(plot_df, x="ctc" ,y="expression", fill="ctc",draw_quantiles = 0.5
         strip.background = element_blank())+
   rremove("legend")
 
+p2
 ################################################################################
 # Save figures
 ################################################################################
 
-tiff(glue("figures/ctcs_vs_normal_rb_violin_plot.tiff"), width=100,height=100, units = "mm", res=1000)
+pdf(glue("figures/ctcs_vs_normal_rb_violin_plot.pdf"), width=3,height=3)
 print(p1)
 dev.off()
 
-tiff(glue("figures/ctcs_vs_nonctcs_rb_violin_plot.tiff"), width=100,height=100, units = "mm", res=1000)
+tiff(glue("figures/ctcs_vs_normal_rb_violin_plot.tiff"), width=3,height=3, res = 600,units = "in")
+print(p1)
+dev.off()
+
+
+
+pdf(glue("figures/ctcs_vs_nonctcs_rb_violin_plot.pdf"), width=3,height=3)
 print(p2)
 dev.off()
 
+tiff(glue("figures/ctcs_vs_nonctcs_rb_violin_plot.tiff"), width=3,height=3,res = 600,units = "in")
+print(p2)
+dev.off()

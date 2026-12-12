@@ -71,6 +71,6 @@ p <- p + stat_pvalue_manual(stat.test, label = "p.adj.signif",xmin = "group1")
 ################################################################################
 # Save figure
 ################################################################################
-tiff(glue("figures/xenograft_samples_expression_violinplot.tiff"), width=360,height=140, units = "mm", res=1000)
+pdf(glue("figures/xenograft_samples_expression_violinplot.pdf"), width=10,height=8)
 print(p)
 dev.off()

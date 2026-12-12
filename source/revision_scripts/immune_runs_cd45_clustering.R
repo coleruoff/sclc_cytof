@@ -32,6 +32,8 @@ state_markers <- state_markers[-which(state_markers == "clv-Caspase3")]
 ################################################################################
 markers_to_use <- state_markers
 
+markers_to_use <- intersect(markers_to_use, rownames(sce))
+
 # Edit return line of function to return SOM
 body(cluster)[[23]] <- substitute(return(list("object" = x,"som" = som)))
 
@@ -43,8 +45,13 @@ body(cluster)[[23]] <- substitute(return(x))
 som <- ret_val$som
 sce <- ret_val$object
 
+
+
 sce <- runDR(sce, "UMAP", cells = 5e3, features = markers_to_use)
 
+rownames(sce)
+
+sce
 
 # saveRDS(sce, "data/cytof_objects/sclc_all_samples_with_umap.rds")
 # 
@@ -55,6 +62,8 @@ sce <- runDR(sce, "UMAP", cells = 5e3, features = markers_to_use)
 ################################################################################
 delta_plot <- sce@metadata$delta_area
 delta_plot
+
+colData(sce)$cluster1 <- cluster_ids(sce, glue("meta14"))
 
 CATALYST::plotDR(sce, color_by = "meta5")
 

@@ -29,7 +29,6 @@ ctc_subtype_heatmap <- function(sce,
     markers_to_use <- markers_to_use[which(markers_to_use %in% rownames(ctcs))]
   }
   
-  
   ################################################################################
   # Create protein x subtype heatmap 
   ################################################################################
@@ -54,6 +53,8 @@ ctc_subtype_heatmap <- function(sce,
                   legend_height = unit(3, "cm"),
                   grid_width = unit(.5,"cm")))
   
+  
+  write.csv(x = scaled_heatmap,"temp/immune_subtype_heatmap.csv")
   ################################################################################
   # Save figure
   ################################################################################
@@ -61,5 +62,8 @@ ctc_subtype_heatmap <- function(sce,
   print(ht)
   dev.off()
   
+  png(glue("figures/{experiment_name}_subtype_expression_heatmap.png"), width=10,height=10,units="in",res=300)
+  print(ht)
+  dev.off()
   
 }

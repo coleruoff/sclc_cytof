@@ -1,0 +1,92 @@
+---
+title: "shared_marker_clustering"
+output: html_document
+---
+
+#Read in preprint data
+```{r}
+preprint <- readRDS("../../data/cytof_objects/sclc_all_samples_object.rds")
+```
+
+
+# Read in immune runs data
+```{r}
+immune <- readRDS(glue("../../data/cytof_objects/immune_runs/immune_runs_object.rds"))
+
+```
+
+
+```{r}
+shared_markers <- intersect(cleanup_marker_names(rownames(preprint)),rownames(immune))
+
+shared_markers <- c("NEUROD1", "PDL1", "TWIST1","DLL3", "VIMENTIN", "CD44", "ECAD", "MUC1", "PRB", "CD24", "POU2F3","ASCL1")
+
+```
+
+
+# Cluster preprint cells
+```{r}
+
+markers_to_use <- rownames(preprint)[cleanup_marker_names(rownames(preprint)) %in% shared_markers]
+
+markers_to_use <- c("NeuroD1", "PD-L1", "Twist", "DLL3", "Vimentin", "CD44", "E-Cad", "MUC-1", "p-Rb", "CD24", "POU2F3", "ASCL1")
+
+preprint <- cluster(preprint, features = markers_to_use,
+                         xdim = 10, ydim = 10, maxK = 20, seed = 42)
+
+preprint <- runDR(preprint, "UMAP", cells = 5e3, features = markers_to_use)
+
+
+```
+
+```{r}
+delta_plot <- preprint@metadata$delta_area
+
+CATALYST::plotDR(preprint, color_by = "meta10")
+
+colData(preprint)$cluster1 <- cluster_ids(preprint, "meta10")
+```
+
+```{r}
+CATALYST::plotDR(preprint, color_by = markers_to_use)
+```
+
+# Cluster immune run cells
+```{r}
+
+markers_to_use <- c("NEUROD1", "PDL1", "TWIST1","DLL3", "VIMENTIN", "CD44", "ECAD", "MUC1", "PRB", "CD24", "POU2F3","ASCL1")
+
+immune <- cluster(immune, features = markers_to_use,
+                         xdim = 10, ydim = 10, maxK = 20, seed = 42)
+
+immune <- runDR(immune, "UMAP", cells = 5e3, features = markers_to_use)
+
+delta_plot <- immune@metadata$delta_area
+delta_plot
+```
+
+```{r}
+
+CATALYST::plotDR(immune, color_by = "meta6")
+
+
+colData(immune)$cluster1 <- cluster_ids(immune, "meta6")
+```
+
+```{r}
+
+rownames(immune)
+
+CATALYST::plotDR(immune, color_by = "cluster1")
+CATALYST::plotDR(preprint, color_by = "cluster1")
+
+```
+
+```{r}
+
+
+
+
+```
+
+

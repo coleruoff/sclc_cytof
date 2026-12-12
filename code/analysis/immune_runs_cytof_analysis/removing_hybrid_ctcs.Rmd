@@ -1,0 +1,395 @@
+---
+title: "remove_hybrid_cells"
+output: html_document
+date: "2026-06-04"
+---
+
+What do the preprint and immune runs CTC subtypes look like when the hybrid subtype cells are remove?
+
+```{r setup, include=FALSE}
+source("source/sclc_cytof_functions.R")
+
+set.seed(42)
+```
+
+# Read in preprint CTCs
+```{r}
+ctcs <- readRDS("data/cytof_objects/ctcs_with_subtype.rds")
+
+ctcs$subtype <- NULL
+
+dim(ctcs)
+```
+
+```{r}
+################################################################################
+# Create heatmap
+################################################################################
+
+# Select expression data
+y <- assay(ctcs, "exprs")
+
+#Create tidy dataframe for each sample
+df <- data.frame(t(y), colData(ctcs), check.names = FALSE)
+value <- ifelse("exprs" == "exprs", "expression", "exprs")
+gg_df <- melt(df, value.name = "expression", variable.name = "antigen", 
+              id.vars = names(colData(ctcs)))
+
+# Create heatmap of protein expression for each cell
+heatmap <- gg_df %>% 
+  select(cell_id,antigen,expression) %>% 
+  pivot_wider(names_from = antigen, values_from = expression) %>% 
+  column_to_rownames("cell_id")
+
+# Standardize expression within each protein
+heatmap_scaled <- scale(heatmap)
+
+cat(nrow(heatmap),"\n")
+
+# Subset to only SCLC subtype TFs 
+heatmap_tf_scaled <- heatmap_scaled[,colnames(heatmap_scaled) %in% c("POU2F3","NeuroD1","ASCL1")]
+
+#Set up metadata table to create annotations
+heatmap_metadata <- data.frame(colData(ctcs)) %>%
+  dplyr::select(cell_id,collection_id,sample_id,patient_id,condition,sample_num, treatment_status,experiment_id) %>%
+  select(-c(sample_id)) %>%
+  distinct()
+
+all_samples_heatmap <- t(heatmap_tf_scaled)
+```
+
+```{r}
+
+col_fun = colorRamp2(c(-2, -1, 0, 1, 2), 
+                       c("#313695",  # deep blue
+                         "#74add1",  # light blue
+                         "#f7f7f7",  # white (center, 0)
+                         "#f46d43",  # light red
+                         "#a50026"))
+  
+
+num_subclusters <- 4
+
+ht <- Heatmap(all_samples_heatmap, column_km = num_subclusters, name="Expression",
+              cluster_columns = T, cluster_rows = F, show_column_names=F,col = col_fun,
+              row_dend_reorder = F, #column_title = c("SCLC-P", "SCLC-Mes","SCLC-A","SCLC-N"),
+              row_names_gp = gpar(fontsize=20),column_title_gp = gpar(fontsize=20),
+              heatmap_legend_param = list(
+                title = "   Scaled\nExpression",
+                title_gp = gpar(fontsize = 18),
+                labels_gp = gpar(fontsize = 14),
+                legend_height = unit(3, "cm"),
+                grid_width = unit(.5,"cm")))
+
+ht
+```
+
+
+```{r}
+binary_heatmap <- ifelse(all_samples_heatmap>0,1,0)
+
+pure_samples_heatmaps <- all_samples_heatmap[,!colSums(binary_heatmap) > 1]
+
+
+dim(pure_samples_heatmaps)
+pure_samples_ht <- Heatmap(pure_samples_heatmaps, column_km = num_subclusters, name="Expression",
+              cluster_columns = T, cluster_rows = F, show_column_names=F,col = col_fun,
+              row_dend_reorder = F, #column_title = c("SCLC-P", "SCLC-Mes","SCLC-A","SCLC-N"),
+              row_names_gp = gpar(fontsize=20),column_title_gp = gpar(fontsize=20),
+              heatmap_legend_param = list(
+                title = "   Scaled\nExpression",
+                title_gp = gpar(fontsize = 18),
+                labels_gp = gpar(fontsize = 14),
+                legend_height = unit(3, "cm"),
+                grid_width = unit(.5,"cm")))
+
+pure_samples_ht <- draw(pure_samples_ht)
+
+pure_samples_ht
+
+```
+
+
+```{r}
+pure_ctcs <- ctcs[,ctcs$cell_id %in% colnames(pure_samples_heatmaps)]
+
+dim(pure_ctcs)
+```
+
+
+
+```{r}
+#############################################################################
+# Assign subtype to each cell based on kmeans clustering
+#############################################################################
+# Get column row from heatmap
+clusters <- column_order(pure_samples_ht)
+
+# Get mean TF value for each cluster
+mean_vals <- matrix(NA,nrow=4,ncol=3)
+colnames(mean_vals) <- c("NeuroD1","POU2F3","ASCL1")
+for(i in 1:4){
+  mean_vals[i,]<- rowMeans(pure_samples_heatmaps[,clusters[[i]]])
+}
+
+# Assign subtype to cluster with max mean value of TF
+cluster_assignments <- c()
+for(curr_marker in c("NeuroD1","POU2F3","ASCL1")){
+  cluster_assignments[curr_marker] <- which(mean_vals[,curr_marker]==max(mean_vals[,curr_marker]))
+}
+names(cluster_assignments) <- sapply(names(cluster_assignments), function(x) substr(x, 1, 1))
+
+# assign Mes to remaining unassigned cluster
+cluster_assignments["Mes"] <- which(!c(1:4) %in% cluster_assignments)
+cluster_assignments <- sort(cluster_assignments)
+
+# Rename clusters
+# names(clusters) <- c("P","Mes","A","N")
+names(clusters) <- names(cluster_assignments)
+
+# names(clusters) <- 1:5
+# names(clusters) <- c("P","I","A","N")
+
+# Create dataframe of cell IDs and associated subtypes
+subtypes_df <- list()
+for(curr_subtype in names(clusters)){
+  subtypes_df <- append(subtypes_df, list(cbind(colnames(pure_samples_heatmaps[,clusters[[curr_subtype]]]),curr_subtype)))
+}
+subtypes_df <- do.call(rbind,subtypes_df)
+colnames(subtypes_df) <- c("cell_id","subtype")
+
+# Add original order of cell in colData, then merge based on cell ID. Finally rearragne to orignal order
+colData(pure_ctcs)$original_order  <- 1:nrow(colData(pure_ctcs))
+subtype_order <- merge(colData(pure_ctcs), subtypes_df, by="cell_id")
+subtype_order <- subtype_order[order(subtype_order$original_order), ]
+
+# Check that cell order is back to orginal order
+all(subtype_order$cell_id == colData(pure_ctcs)$cell_id)
+
+# Add subtypes to colData
+colData(pure_ctcs)$subtype <- subtype_order$subtype
+```
+
+```{r}
+markers_to_use <- c("ASCL1", "NeuroD1", "POU2F3", "DLL3", "Alcam", "E-Cad", "EpCAM", "MUC-1", "Vimentin", "Twist", "SLUG", "PD-L1", "p-YAP", "CD44", "CD24")
+
+# markers_to_use <- cleanup_marker_names(markers_to_use)
+
+# debugonce(create_expression_heatmap)
+scaled_heatmap <- create_expression_heatmap(pure_ctcs, "subtype", markers_to_use,"", scale = T)
+
+
+col_fun = colorRamp2(c(-3, -1, 0, 1, 3), 
+                     c("#313695",  # deep blue
+                       "#74add1",  # light blue
+                       "#f7f7f7",  # white (center, 0)
+                       "#f46d43",  # light red
+                       "#a50026"))
+
+ht <- Heatmap(t(scaled_heatmap),column_names_rot = 0,col = col_fun,
+              cluster_columns = F, cluster_rows=F, column_title = "",column_names_centered = T,
+              row_names_gp = gpar(fontsize = 16),column_names_gp = gpar(fontsize = 20),
+              heatmap_legend_param = list(
+                title = "   Scaled\nExpression",      
+                title_gp = gpar(fontsize = 15), 
+                labels_gp = gpar(fontsize = 14),
+                legend_height = unit(3, "cm"),
+                grid_width = unit(.5,"cm")))
+
+ht
+
+
+```
+
+
+# Repeat for immune runs
+```{r}
+immune_ctcs <- readRDS(glue("data/cytof_objects/immune_runs/immune_runs_ctcs_with_subtype.rds"))
+
+
+immune_ctcs$subtype <- NULL
+```
+
+```{r}
+################################################################################
+# Create heatmap
+################################################################################
+
+# Select expression data
+y <- assay(immune_ctcs, "exprs")
+
+#Create tidy dataframe for each sample
+df <- data.frame(t(y), colData(immune_ctcs), check.names = FALSE)
+value <- ifelse("exprs" == "exprs", "expression", "exprs")
+gg_df <- melt(df, value.name = "expression", variable.name = "antigen", 
+              id.vars = names(colData(immune_ctcs)))
+
+# Create heatmap of protein expression for each cell
+heatmap <- gg_df %>% 
+  select(cell_id,antigen,expression) %>% 
+  pivot_wider(names_from = antigen, values_from = expression) %>% 
+  column_to_rownames("cell_id")
+
+# Standardize expression within each protein
+heatmap_scaled <- scale(heatmap)
+
+cat(nrow(heatmap),"\n")
+
+# Subset to only SCLC subtype TFs 
+heatmap_tf_scaled <- heatmap_scaled[,colnames(heatmap_scaled) %in% c("POU2F3","NEUROD1","ASCL1")]
+
+#Set up metadata table to create annotations
+heatmap_metadata <- data.frame(colData(immune_ctcs)) %>%
+  dplyr::select(cell_id,collection_id,sample_id,patient_id,condition,sample_num, treatment_status,experiment_id) %>%
+  select(-c(sample_id)) %>%
+  distinct()
+
+all_samples_heatmap <- t(heatmap_tf_scaled)
+```
+
+```{r}
+
+col_fun = colorRamp2(c(-2, -1, 0, 1, 2), 
+                       c("#313695",  # deep blue
+                         "#74add1",  # light blue
+                         "#f7f7f7",  # white (center, 0)
+                         "#f46d43",  # light red
+                         "#a50026"))
+  
+
+num_subclusters <- 4
+
+dim(all_samples_heatmap)
+
+ht <- Heatmap(all_samples_heatmap, column_km = num_subclusters, name="Expression",
+              cluster_columns = T, cluster_rows = F, show_column_names=F,col = col_fun,
+              row_dend_reorder = F, #column_title = c("SCLC-P", "SCLC-Mes","SCLC-A","SCLC-N"),
+              row_names_gp = gpar(fontsize=20),column_title_gp = gpar(fontsize=20),
+              heatmap_legend_param = list(
+                title = "   Scaled\nExpression",
+                title_gp = gpar(fontsize = 18),
+                labels_gp = gpar(fontsize = 14),
+                legend_height = unit(3, "cm"),
+                grid_width = unit(.5,"cm")))
+
+ht
+```
+
+
+```{r}
+binary_heatmap <- ifelse(all_samples_heatmap>0,1,0)
+
+pure_samples_heatmaps <- all_samples_heatmap[,!colSums(binary_heatmap) > 1]
+
+pure_samples_ht <- Heatmap(pure_samples_heatmaps, column_km = num_subclusters, name="Expression",
+              cluster_columns = T, cluster_rows = F, show_column_names=F,col = col_fun,
+              row_dend_reorder = F, #column_title = c("SCLC-P", "SCLC-Mes","SCLC-A","SCLC-N"),
+              row_names_gp = gpar(fontsize=20),column_title_gp = gpar(fontsize=20),
+              heatmap_legend_param = list(
+                title = "   Scaled\nExpression",
+                title_gp = gpar(fontsize = 18),
+                labels_gp = gpar(fontsize = 14),
+                legend_height = unit(3, "cm"),
+                grid_width = unit(.5,"cm")))
+
+pure_samples_ht <- draw(pure_samples_ht)
+
+pure_samples_ht
+
+```
+
+
+```{r}
+pure_immune_ctcs <- immune_ctcs[,immune_ctcs$cell_id %in% colnames(pure_samples_heatmaps)]
+
+dim(pure_immune_ctcs)
+```
+
+
+```{r}
+#############################################################################
+# Assign subtype to each cell based on kmeans clustering
+#############################################################################
+# Get column row from heatmap
+clusters <- column_order(pure_samples_ht)
+
+# Get mean TF value for each cluster
+mean_vals <- matrix(NA,nrow=4,ncol=3)
+colnames(mean_vals) <- c("NEUROD1","POU2F3","ASCL1")
+for(i in 1:4){
+  mean_vals[i,]<- rowMeans(pure_samples_heatmaps[,clusters[[i]]])
+}
+
+# Assign subtype to cluster with max mean value of TF
+cluster_assignments <- c()
+for(curr_marker in c("NEUROD1","POU2F3","ASCL1")){
+  cluster_assignments[curr_marker] <- which(mean_vals[,curr_marker]==max(mean_vals[,curr_marker]))
+}
+names(cluster_assignments) <- sapply(names(cluster_assignments), function(x) substr(x, 1, 1))
+
+# assign Mes to remaining unassigned cluster
+cluster_assignments["Mes"] <- which(!c(1:4) %in% cluster_assignments)
+cluster_assignments <- sort(cluster_assignments)
+
+# Rename clusters
+# names(clusters) <- c("P","Mes","A","N")
+names(clusters) <- names(cluster_assignments)
+
+# names(clusters) <- 1:5
+# names(clusters) <- c("P","I","A","N")
+
+# Create dataframe of cell IDs and associated subtypes
+subtypes_df <- list()
+for(curr_subtype in names(clusters)){
+  subtypes_df <- append(subtypes_df, list(cbind(colnames(pure_samples_heatmaps[,clusters[[curr_subtype]]]),curr_subtype)))
+}
+subtypes_df <- do.call(rbind,subtypes_df)
+colnames(subtypes_df) <- c("cell_id","subtype")
+
+# Add original order of cell in colData, then merge based on cell ID. Finally rearragne to orignal order
+colData(pure_immune_ctcs)$original_order  <- 1:nrow(colData(pure_immune_ctcs))
+subtype_order <- merge(colData(pure_immune_ctcs), subtypes_df, by="cell_id")
+subtype_order <- subtype_order[order(subtype_order$original_order), ]
+
+# Check that cell order is back to orginal order
+all(subtype_order$cell_id == colData(pure_immune_ctcs)$cell_id)
+
+# Add subtypes to colData
+colData(pure_immune_ctcs)$subtype <- subtype_order$subtype
+```
+
+```{r}
+markers_to_use <- c("ASCL1", "NeuroD1", "POU2F3", "DLL3", "Alcam", "E-Cad", "EpCAM", "MUC-1", "Vimentin", "Twist", "SLUG", "PD-L1", "p-YAP", "CD44", "CD24")
+
+markers_to_use <- cleanup_marker_names(markers_to_use)
+
+
+markers_to_use <- markers_to_use[markers_to_use %in% rownames(pure_immune_ctcs)]
+# markers_to_use <- cleanup_marker_names(markers_to_use)
+
+# debugonce(create_expression_heatmap)
+scaled_heatmap <- create_expression_heatmap(pure_immune_ctcs, "subtype", markers_to_use,"", scale = T)
+
+
+col_fun = colorRamp2(c(-3, -1, 0, 1, 3), 
+                     c("#313695",  # deep blue
+                       "#74add1",  # light blue
+                       "#f7f7f7",  # white (center, 0)
+                       "#f46d43",  # light red
+                       "#a50026"))
+
+ht <- Heatmap(t(scaled_heatmap),column_names_rot = 0,col = col_fun,
+              cluster_columns = F, cluster_rows=F, column_title = "",column_names_centered = T,
+              row_names_gp = gpar(fontsize = 16),column_names_gp = gpar(fontsize = 20),
+              heatmap_legend_param = list(
+                title = "   Scaled\nExpression",      
+                title_gp = gpar(fontsize = 15), 
+                labels_gp = gpar(fontsize = 14),
+                legend_height = unit(3, "cm"),
+                grid_width = unit(.5,"cm")))
+
+ht
+
+
+```
+

@@ -69,7 +69,7 @@ p
 ################################################################################
 # Save figure
 ################################################################################
-tiff(glue("figures/pre_post_tarla_expression_violinplot.tiff"), width=360,height=135, units = "mm", res=600)
+pdf(glue("figures/pre_post_tarla_expression_violinplot.pdf"), width=10,height=6)
 print(p)
 dev.off()
 

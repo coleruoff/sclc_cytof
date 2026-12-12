@@ -220,10 +220,10 @@ create_marker_boxplots <- function(sce, markers_to_use, group, fill = NULL, alph
   
   if(is.null(fill)){
     p <- ggboxplot(plot_df, x=group ,y="expression", fill=group, outlier.size = .1)
-    # p <- ggviolin(plot_df, x=group ,y="expression", fill=group, outlier.size = .1)
+    # p <- ggviolin(plot_df, x=group ,y="expression", fill=group, outlier.size = .1,draw_quantiles = .5)
   } else{
     p <- ggboxplot(plot_df, x=group ,y="expression", fill=fill, outlier.size = .1)
-    # p <- ggviolin(plot_df, x=group ,y="expression", fill=group, outlier.size = .1)
+    # p <- ggviolin(plot_df, x=group ,y="expression", fill=group, outlier.size = .1,draw_quantiles = .5)
   }
   
   if(group == "cancer_enriched"){
@@ -232,7 +232,7 @@ create_marker_boxplots <- function(sce, markers_to_use, group, fill = NULL, alph
   } 
   
   
-  p1 <- p + facet_wrap(~antigen,nrow=nrow_to_use)+
+  p1 <- p + facet_wrap(~antigen,nrow=nrow_to_use,scales = "free")+
     theme(axis.title = element_text(size=16),
       strip.text = element_text(face = "bold", size=14), 
            strip.background = element_blank())

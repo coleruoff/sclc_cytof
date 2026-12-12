@@ -18,8 +18,8 @@ run_cytof_pipeline_part1 <- function(OUTPUT_DIR = NULL,
                                 CYTOF_PANEL_PATH = NULL,
                                 METADATA_FILE = NULL,
                                 DOWNSAMPLE_QC = F,
-                                CLUSTER_MARKERS = NULL,
-                                HEATMAP_MARKERS = NULL){
+                                CLUSTER1_MARKERS = NULL,
+                                HEATMAP1_MARKERS = NULL){
   
   ################################################################################
   # Check for valid inputs
@@ -45,25 +45,20 @@ run_cytof_pipeline_part1 <- function(OUTPUT_DIR = NULL,
     stop("Experiment name required (EXPERIMENT_NAME)")
   }
   
-  if(is.null(CLUSTER_MARKERS)){
+  if(is.null(CLUSTER1_MARKERS)){
     message("No clustering markers provided. Using:")
-    CLUSTER_MARKERS <- c()
+    CLUSTER1_MARKERS <- c()
   }
   
-  if(is.null(HEATMAP_MARKERS)){
+  if(is.null(HEATMAP1_MARKERS)){
     message("No heatmap markers provided. Using:")
-    HEATMAP_MARKERS <- c()
+    HEATMAP1_MARKERS <- c()
   }
   
   if(!DOWNSAMPLE_QC){
     message("No downsampling")
   }
   
-  # Clean up markers
-  CLUSTER_MARKERS <- cleanup_marker_names(CLUSTER_MARKERS)
-  HEATMAP_MARKERS <- cleanup_marker_names(HEATMAP_MARKERS)
-  
-  # cat(HEATMAP_MARKERS,"\n")
   ################################################################################
   # Process and QC
   ################################################################################
@@ -91,7 +86,7 @@ run_cytof_pipeline_part1 <- function(OUTPUT_DIR = NULL,
   initial_cluster_samples(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_object.rds")),
                           experiment_name = EXPERIMENT_NAME,
                           output_dir = OUTPUT_DIR,
-                          markers_to_use = CLUSTER_MARKERS)
+                          markers_to_use = CLUSTER1_MARKERS)
   
   
 
@@ -105,20 +100,17 @@ run_cytof_pipeline_part2 <- function(OUTPUT_DIR = NULL,
          CYTOF_PANEL_PATH = NULL,
          METADATA_FILE = NULL,
          DOWNSAMPLE_QC = F,
-         CLUSTER_MARKERS = NULL,
-         HEATMAP_MARKERS = NULL,
+         HEATMAP1_MARKERS = NULL,
+         CLUSTER2_MARKERS = NULL,
          CLUSTER1_K = NULL){
   
-  # Clean up markers
-  CLUSTER_MARKERS <- cleanup_marker_names(CLUSTER_MARKERS)
-  HEATMAP_MARKERS <- cleanup_marker_names(HEATMAP_MARKERS)
-  
+  # debugonce(cluster1_with_k)
   cluster1_with_k(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_object_with_umap.rds")),
                   experiment_name = EXPERIMENT_NAME,
                   output_dir = OUTPUT_DIR,
-                  markers_to_use = CLUSTER_MARKERS,
                   user_k_value = CLUSTER1_K)
   
+  # debugonce(cluster_diff_abundance)
   cluster_diff_abundance(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_object_with_cluster.rds")),
                          experiment_name = EXPERIMENT_NAME,
                          output_dir = OUTPUT_DIR)
@@ -127,21 +119,22 @@ run_cytof_pipeline_part2 <- function(OUTPUT_DIR = NULL,
   cluster1_heatmap(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_object_with_cluster.rds")),
                    experiment_name = EXPERIMENT_NAME,
                    output_dir = OUTPUT_DIR,
-                   markers_to_use = HEATMAP_MARKERS)
+                   markers_to_use = HEATMAP1_MARKERS)
   
+  # debugonce(cluster1_violin_plots)
   cluster1_violin_plots(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_object_with_cluster.rds")),
                         experiment_name = EXPERIMENT_NAME,
                         output_dir = OUTPUT_DIR,
-                        markers_to_use = HEATMAP_MARKERS)
+                        markers_to_use = HEATMAP1_MARKERS)
   
   ################################################################################
   # CTC detection
   ################################################################################
-
+  # debugonce(ce_subclustering)
   ce_subclustering(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_object_with_cluster.rds")),
                    experiment_name = EXPERIMENT_NAME,
                    output_dir = OUTPUT_DIR,
-                   markers_to_use = CLUSTER_MARKERS)
+                   markers_to_use = CLUSTER2_MARKERS)
   
 }
 
@@ -151,27 +144,20 @@ run_cytof_pipeline_part3 <- function(OUTPUT_DIR = NULL,
          CYTOF_PANEL_PATH = NULL,
          METADATA_FILE = NULL,
          DOWNSAMPLE_QC = F,
-         CLUSTER_MARKERS = NULL,
-         HEATMAP_MARKERS = NULL,
+         CLUSTER2_MARKERS = NULL,
+         HEATMAP2_MARKERS = NULL,
          CLUSTER2_K = NULL){
-  
-  # Clean up markers
-  CLUSTER_MARKERS <- cleanup_marker_names(CLUSTER_MARKERS)
-  HEATMAP_MARKERS <- cleanup_marker_names(HEATMAP_MARKERS)
   
   cluster2_with_k(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_cancer_enriched_with_umap.rds")),
                   experiment_name = EXPERIMENT_NAME,
                   output_dir = OUTPUT_DIR,
-                  markers_to_use = CLUSTER_MARKERS,
+                  markers_to_use = CLUSTER2_MARKERS,
                   user_k_value = CLUSTER2_K)
   
   cluster2_heatmap(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_cancer_enriched_with_clusters.rds")),
                    experiment_name = EXPERIMENT_NAME,
                    output_dir = OUTPUT_DIR,
-                   markers_to_use = HEATMAP_MARKERS)
-  
-  
-  
+                   markers_to_use = HEATMAP2_MARKERS)
   
 }
 
@@ -182,37 +168,35 @@ run_cytof_pipeline_part4 <- function(OUTPUT_DIR = NULL,
                                      CYTOF_PANEL_PATH = NULL,
                                      METADATA_FILE = NULL,
                                      DOWNSAMPLE_QC = F,
-                                     CLUSTER_MARKERS = NULL,
-                                     HEATMAP_MARKERS = NULL,
+                                     CLUSTER2_MARKERS = NULL,
+                                     HEATMAP2_MARKERS = NULL,
                                      CTC_CLUSTERS = NULL){
-  
-  # Clean up markers
-  CLUSTER_MARKERS <- cleanup_marker_names(CLUSTER_MARKERS)
-  HEATMAP_MARKERS <- cleanup_marker_names(HEATMAP_MARKERS)
   
   cluster2_violin_plots(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_cancer_enriched_with_clusters.rds")),
                         experiment_name = EXPERIMENT_NAME,
                         output_dir = OUTPUT_DIR,
-                        markers_to_use = HEATMAP_MARKERS,
+                        markers_to_use = HEATMAP2_MARKERS,
                         ctc_clusters = CTC_CLUSTERS)
   
   ################################################################################
   # CTC analysis
   ################################################################################
+  # debugonce(ctc_subtype_detection)
   ctc_subtype_detection(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_cancer_enriched_with_clusters.rds")),
                         experiment_name = EXPERIMENT_NAME,
                         output_dir = OUTPUT_DIR,
                         ctc_clusters = CTC_CLUSTERS)
   
+  # debugonce(ctc_subtype_heatmap)
   ctc_subtype_heatmap(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_ctcs_with_subtype.rds")),
                       experiment_name = EXPERIMENT_NAME,
                       output_dir = OUTPUT_DIR,
-                      markers_to_use = HEATMAP_MARKERS)
+                      markers_to_use = HEATMAP2_MARKERS)
   
   ctc_subtype_violin_plots(sce = readRDS(glue("{OUTPUT_DIR}/{EXPERIMENT_NAME}_ctcs_with_subtype.rds")),
                            experiment_name = EXPERIMENT_NAME,
                            output_dir = OUTPUT_DIR,
-                           markers_to_use = HEATMAP_MARKERS)
+                           markers_to_use = HEATMAP2_MARKERS)
 }
 
 

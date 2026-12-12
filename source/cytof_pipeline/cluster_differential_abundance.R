@@ -86,6 +86,11 @@ cluster_diff_abundance <- function(sce,
   print(p1)
   dev.off()
   
+  png(glue("figures/{experiment_name}_cluster1_condition_or_results.png"), width=10,height=5,units="in",res=300)
+  print(p1)
+  dev.off()
+  
+  
   message(glue("Plotting differential abundance figure"))
   
   ################################################################################
@@ -98,10 +103,58 @@ cluster_diff_abundance <- function(sce,
   # Extract cancer-enriched clusters
   ################################################################################
   cancer_enriched_clusters <- plot_df %>% 
-    filter(log_or > 0) %>% 
+    filter(log_or > 0 & pval < .05) %>% 
     pull(cluster) %>% 
     unique() %>% 
     as.numeric()
+  
+
+  # cancer_enriched_clusters <- c(7,9,10)
+  cancer_enriched_clusters <- c(7)
+  
+  
+  ce_clusters_text <- paste0(cancer_enriched_clusters,collapse = ",")
+  cat(glue("Cancer enriched clusters: {ce_clusters_text}"))
+  cat("\n")
+  ################################################################################
+  # Cell counts
+  ################################################################################
+  
+  total_cells_count <- ncol(sce)
+  cat(glue("Total CD45-CD56+ Cells: {total_cells_count}"))
+  cat("\n")
+  
+  cancer_enriched_count <- sum(colData(sce)$cluster1 %in% cancer_enriched_clusters)
+  cat(glue("Total Cancer Enriched Cells: {cancer_enriched_count}"))
+  cat("\n")
+  
+  cat(glue("Percent of CD45-CD56+ Cells in Cancer Enriched Clusters: {cancer_enriched_count/total_cells_count}\n"))
+  cat("\n")
+  
+  ce_cluster_cancer_count <- sum(colData(sce)$cluster1 %in% cancer_enriched_clusters & colData(sce)$condition == "cancer")
+  cat(glue("Cancer Enriched Cancer Cells: {ce_cluster_cancer_count}"))
+  cat("\n")
+  
+  cluster7_count <- sum(colData(sce)$cluster1 == 7)
+  cat(glue("Total Cluster 7 Cells: {cluster7_count}"))
+  cat("\n")
+  
+  cluster7_cancer_count <- sum(colData(sce)$cluster1 == 7 & colData(sce)$condition == "cancer")
+  cat(glue("Cluster 7 Cancer Cells: {cluster7_cancer_count}"))
+  cat("\n")
+  
+  total_cluster7_percent <- sum(colData(sce)$cluster1 == 7)/ncol(sce)
+  cat(glue("Cluster 7 out of all CD45-CD56+ Cells: {total_cluster7_percent}"))
+  cat("\n")
+  
+  ce_cluster7_percent <- sum(colData(sce)$cluster1 == 7)/sum(colData(sce)$cluster1 %in% cancer_enriched_clusters)
+  cat(glue("Cluster 7 Out of All Cancer Enriched Clusters: {ce_cluster7_percent}\n"))
+  cat("\n")
+  
+  cluster7_cancer_percent <- cluster7_cancer_count/ce_cluster_cancer_count
+  cat(glue("Cluster 7 Cancer Cells Out of All Cancer Enriched Clusters Cancer Cells: {cluster7_cancer_percent}\n"))
+  cat("\n")
+  
   
   saveRDS(cancer_enriched_clusters, glue("{output_dir}/{experiment_name}_cancer_enriched_clusters.rds"))
   

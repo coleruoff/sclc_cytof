@@ -10,9 +10,12 @@ cleanup_marker_names <- function(names){
   
   names[is.na(names)] <- og_names[is.na(names)] 
   
+  names <- toupper(names)
   
+  # Replace "TWIST" with "TWIST1"
+  names[grepl("TWIST",names)] <- "TWIST1"
   
-  return(toupper(names))
+  return(names)
 }
 
 create_metadata <- function(files,experiment_id){
@@ -129,13 +132,7 @@ create_cytof_sce_object <- function(experiment_name = NULL,
       return(ff)
     })
     
-    
     protein_names <- unname(curr_flowSet@frames[[curr_flowSet@phenoData@data$name[1]]]@parameters@data$desc)
-    
-    if("ECAD" %in% protein_names & "TIGIT" %in% protein_names){
-      cat(glue("{curr_experiment}, has ecad and tigit\n\n"))
-    }
-    
     
     # Save current markers
     # all_markers_list[[curr_experiment]] <- colnames(curr_flowSet)

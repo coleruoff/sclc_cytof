@@ -56,6 +56,6 @@ p <- ggplot(plot_df)+
 ################################################################################
 # Save figure
 ################################################################################
-tiff(glue("figures/xenograft_subtype_barplots.tiff"), width=140,height=100, units = "mm", res=600)
+pdf(glue("figures/xenograft_subtype_barplots.pdf"), width=14,height=10)
 print(p)
 dev.off()

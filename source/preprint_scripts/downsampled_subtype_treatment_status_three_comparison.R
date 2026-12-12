@@ -159,7 +159,7 @@ p1 <- ggplot(plot_df,aes(x=log_or,y=fct_rev(subtype),color=subtype))+
 
 
 p1
-tiff(glue("figures/downsampled_subtype_treatment_status_chi_squared_results_all_comp_{n_cells}.tiff"), width=360,height=200, units = "mm", res=600)
+pdf(glue("figures/downsampled_subtype_treatment_status_chi_squared_results_all_comp_{n_cells}.pdf"), width=10,height=8)
 print(p1)
 dev.off()
 

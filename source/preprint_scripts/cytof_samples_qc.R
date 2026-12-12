@@ -17,7 +17,7 @@ sce <- readRDS("data/cytof_objects/sclc_all_samples_object_no_qc.rds")
 ################################################################################
 # Get protein markers
 ################################################################################
-marker_info <- read.csv("data/cytof_panel_info.csv")
+marker_info <- read.csv("data/cytof_panel_tables/sclc_primary_panel.csv")
 marker_info <- data.frame(marker_info, stringsAsFactors = FALSE)
 
 state_markers <- marker_info %>%

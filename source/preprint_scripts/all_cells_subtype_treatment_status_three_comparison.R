@@ -7,19 +7,27 @@ source("source/sclc_cytof_functions.R")
 set.seed(42)
 
 cluster_colors <- c("#dd4b33", "#D1DACF", "#A8DADC", "#457B9D")
+subtype_colors <- c("A"="#dd4b33", "N"="#D1DACF", "P"="#A8DADC", "Mes"="#457B9D")
 ################################################################################
 #Read in data
 ################################################################################
 ctcs <- readRDS("data/cytof_objects/ctcs_with_subtype.rds")
+
+# ctcs <- sce_merged
+
 
 all_data <- ctcs@colData %>% 
   as.data.frame()
 
 all_data$treatment_status <- ifelse(all_data$treatment_status == "naive","Naive","CTX ± ICI")
 
-all_data$treatment_status <- ifelse(is.na(all_data$tarla), all_data$treatment_status,
-                                        ifelse(all_data$tarla == "pre", all_data$treatment_status, "Tarla"))
+# all_data$treatment_status <- ifelse(all_data$tarla=="post", "Tarla", all_data$treatment_status)
 
+all_data$treatment_status <- ifelse(is.na(all_data$tarla), all_data$treatment_status, as.character(all_data$tarla))
+
+all_data$treatment_status[all_data$treatment_status == "post"] <- "Tarla"
+
+all_data$treatment_status %>% unique()
 
 plot_results <- list()
 ################################################################################
@@ -242,7 +250,7 @@ p1 <- ggplot(plot_df,aes(x=log_or,y=fct_rev(subtype),color=subtype))+
 
 
 p1
-tiff(glue("figures/subtype_treatment_status_lme_results_all_comp.tiff"), width=360,height=200, units = "mm", res=600)
+pdf(glue("figures/subtype_treatment_status_lme_results_all_comp.pdf"), width=10,height=8)
 print(p1)
 dev.off()
 

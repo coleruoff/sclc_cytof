@@ -4,6 +4,8 @@ source("source/sclc_cytof_functions.R")
 ################################################################################
 ctcs <- readRDS("data/cytof_objects/ctcs_with_subtype.rds")
 
+ctcs <- readRDS(glue("data/cytof_objects/immune_runs/immune_runs_ctcs_with_subtype.rds"))
+
 fcs <- CATALYST::sce2fcs(ctcs, split_by = "collection_id")
 
 write.flowSet(fcs, outdir = "data/output_fcs_files")

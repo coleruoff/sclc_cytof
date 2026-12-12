@@ -58,8 +58,8 @@ source("source/preprint_scripts/ctcs_vs_normal_cells_expression.R")
 # Treatment status analysis
 ################################################################################
 source("source/preprint_scripts/treatment_status_expr_boxplots.R")
-source("source/preprint_scripts/treatment_status_expr_heatmap.R")
-source("source/preprint_scripts/treatment_status_subtype_barplots.R")
+# source("source/preprint_scripts/treatment_status_expr_heatmap.R")
+# source("source/preprint_scripts/treatment_status_subtype_barplots.R")
 
 ################################################################################
 # Tarla analysis

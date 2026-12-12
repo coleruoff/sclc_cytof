@@ -24,6 +24,8 @@ cancer_enriched <- cancer_enriched[,colData(cancer_enriched)$condition == "cance
 markers_to_use <- readRDS("data/state_markers.rds")
 # markers_to_use <- markers_to_use[-which(markers_to_use %in% c("NeuroD1","ASCL1","POU2F3","p-YAP","SLUG","Twist","p-Rb"))]
 
+# markers_to_use <- cleanup_marker_names(markers_to_use)
+
 cancer_enriched <- CATALYST::cluster(cancer_enriched, features = markers_to_use,
                           xdim = 10, ydim = 10, maxK = 20, seed = 42)
 
@@ -34,11 +36,13 @@ cancer_enriched <- runDR(cancer_enriched, "UMAP", cells = 5e3, features = marker
 ################################################################################
 cancer_enriched@metadata$delta_area
 
-CATALYST::plotDR(cancer_enriched, color_by = "meta5",facet_by = "condition")
-CATALYST::plotDR(cancer_enriched, color_by = "meta6")
+# CATALYST::plotDR(cancer_enriched, color_by = "meta8",facet_by = "meta8")
+CATALYST::plotDR(cancer_enriched, color_by = "meta8")
 
 colData(cancer_enriched)$new_clusters <- cluster_ids(cancer_enriched, "meta8")
 
+
+CATALYST::plotDR(cancer_enriched, color_by = "meta8",facet_by = "new_clusters")
 # Save data with cluster assignments
 saveRDS(cancer_enriched, "data/cytof_objects/cancer_enriched_with_clusters.rds")
 
@@ -85,7 +89,7 @@ p1 <- ggplot(df)+
 ################################################################################
 # Save figures
 ################################################################################
-tiff("figures/cancer_enriched_cluster.tiff", width=120,height=100, units = "mm", res=1000)
+pdf("figures/cancer_enriched_cluster.pdf", width=6,height=5)
 print(p1)
 dev.off()
 

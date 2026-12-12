@@ -17,6 +17,8 @@ cluster2_heatmap <- function(sce,
   ################################################################################
   cancer_enriched <- sce
   
+  # cancer_enriched <- cancer_enriched[,colData(cancer_enriched)$cluster2 %in% c(1,2,3)]
+  
   ################################################################################
   # Remove heatmap markers that are not in SCE object
   ################################################################################
@@ -36,12 +38,22 @@ cluster2_heatmap <- function(sce,
   # Create cluster x protein heatmap
   ################################################################################
   
-  scaled_heatmap <- create_expression_heatmap(cancer_enriched, "cluster2", markers_to_use)
+  scaled_heatmap <- create_expression_heatmap(cancer_enriched, "cluster2", markers_to_use,scale = T)
   
   ################################################################################
   
+  # Reorder by CD16 expression
+  # scaled_heatmap <- scaled_heatmap[as.numeric(names(sort(scaled_heatmap[,"CD16"]))),]
   
-  col_fun = colorRamp2(c(-3, -1, 0, 1, 3), 
+  col_fun = colorRamp2(c(-3, -1, 0, 1, 3),
+                       c("#313695",  # deep blue
+                         "#74add1",  # light blue
+                         "#f7f7f7",  # white (center, 0)
+                         "#f46d43",  # light red
+                         "#a50026"))
+  
+  
+  col_fun = colorRamp2(c(-3, -1, 0, 1, 3),
                        c("#313695",  # deep blue
                          "#74add1",  # light blue
                          "#f7f7f7",  # white (center, 0)
@@ -63,11 +75,13 @@ cluster2_heatmap <- function(sce,
   ################################################################################
   message(glue("Plotting secondary cluster heatmap figure"))
   
-  pdf(glue("figures/{experiment_name}_cancer_enriched_cluster_expression_heatmap.pdf"), width=10,height=6)
+  pdf(glue("figures/{experiment_name}_cancer_enriched_cluster_expression_heatmap.pdf"),width=10,height=6)
   print(ht)
   dev.off()
   
+  png(glue("figures/{experiment_name}_cancer_enriched_cluster_expression_heatmap.png"),width=10,height=6,units="in",res=300)
   print(ht)
+  dev.off()
   
   
 }

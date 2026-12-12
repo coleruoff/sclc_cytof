@@ -11,7 +11,12 @@ set.seed(42)
 cancer_enriched <- readRDS("data/cytof_objects/cancer_enriched_with_clusters.rds")
 
 #Subset to clusters with known CTC marker profiles
-ctcs <- cancer_enriched[,cancer_enriched$new_clusters %in% c(2,4,5,6,7,8)]
+ctcs <- cancer_enriched[,cancer_enriched$new_clusters %in% c(2,4,5,6,7,8)] # preprint clusters
+
+
+dim(ctcs)
+# ctcs <- cancer_enriched[,cancer_enriched$new_clusters %in% c(2,3,6,9,10)]
+
 
 ctcs$patient_id <- paste0("MDA-",ctcs$patient_id)
 ctcs$collection_id <- paste0("MDA-",ctcs$collection_id)
@@ -39,6 +44,7 @@ heatmap_scaled <- scale(heatmap)
 
 # Subset to only SCLC subtype TFs 
 heatmap_tf_scaled <- heatmap_scaled[,colnames(heatmap_scaled) %in% c("POU2F3","NeuroD1","ASCL1")]
+# heatmap_tf_scaled <- heatmap_scaled[,colnames(heatmap_scaled) %in% c("POU2F3","NEUROD1","ASCL1")]
 
 #Set up metadata table to create annotations
 heatmap_metadata <- data.frame(colData(ctcs)) %>% 
@@ -77,6 +83,11 @@ sample_anno <- HeatmapAnnotation("Sample ID" = heatmap_metadata$collection_id,
                                  show_annotation_name = T,
                                  annotation_legend_param = list(ncol=3))
 
+sample_anno <- HeatmapAnnotation("Sample ID" = heatmap_metadata$collection_id, 
+                                 col = list("Sample ID"= colors_to_use),
+                                 show_annotation_name = T,
+                                 annotation_legend_param = list(nrow=4, labels_gp = gpar(fontsize =5)))
+
 # Create patient ID annotation
 colors_to_use <- colorRampPalette(brewer.pal(12,"Paired"))(length(unique(heatmap_metadata$patient_id)))
 names(colors_to_use) <- unique(heatmap_metadata$patient_id)
@@ -99,7 +110,20 @@ ht <- Heatmap(all_samples_heatmap, column_km = num_subclusters, top_annotation =
                 legend_height = unit(3, "cm"),
                 grid_width = unit(.5,"cm")))
 
-all_samples_ht <- draw(ht)
+# ht <- Heatmap(all_samples_heatmap, column_km = num_subclusters , name="Expression",
+#               cluster_columns = T, cluster_rows = F, show_column_names=F,col = col_fun,
+#               row_dend_reorder = F, column_title = c("SCLC-A", "SCLC-P","SCLC-Mes","SCLC-N"),
+#               row_names_gp = gpar(fontsize=20),column_title_gp = gpar(fontsize=20),
+#               heatmap_legend_param = list(
+#                 title = "   Scaled\nExpression",      
+#                 title_gp = gpar(fontsize = 18), 
+#                 labels_gp = gpar(fontsize = 14),
+#                 legend_height = unit(3, "cm"),
+#                 grid_width = unit(.5,"cm")))
+
+
+
+all_samples_ht <- draw(ht,annotation_legend_side = "bottom")
 # expression("SCLC-A"^"-"~"P"^"-"~"N"^"-")
 #############################################################################
 # Create heatmap with naive samples only
@@ -154,7 +178,7 @@ patient_anno <- HeatmapAnnotation("Patient ID" = curr_metadata$patient_id,
 
 ht <- Heatmap(treated_heatmap, column_km = num_subclusters, top_annotation = sample_anno, name="Expression",
               cluster_columns = T, cluster_rows = F, show_column_names=F,col = col_fun,
-              row_dend_reorder = F, column_title = c("SCLC-P", "SCLC-A","SCLC-Mes","SCLC-N"))
+              row_dend_reorder = F, column_title = c("SCLC-A", "SCLC-A","SCLC-Mes","SCLC-N"))
 
 treated_ht <- draw(ht)
 
@@ -162,11 +186,15 @@ treated_ht <- draw(ht)
 # Save figures
 #############################################################################
 # ALL SAMPLES
-tiff("figures/all_samples_ctcs_subtype_heatmap.tiff", width=450,height=180, units = "mm", res=600)
+pdf("figures/all_samples_ctcs_subtype_heatmap.pdf", width=16,height=6)
 print(all_samples_ht)
 dev.off()
 
-# NAIVE SAMPLES
+tiff("figures/all_samples_ctcs_subtype_heatmap.tiff", width=100,height=6,units = "px",res = 600)
+print(all_samples_ht)
+dev.off()
+
+ # NAIVE SAMPLES
 # tiff("figures/all_samples_ctcs_naive_subtype_heatmap.tiff", width=300,height=100, units = "mm", res=1000)
 # print(naive_ht)
 # dev.off()
@@ -184,7 +212,7 @@ clusters <- column_order(all_samples_ht)
 
 # Rename clusters
 names(clusters) <- c("A","P","Mes","N")
-# names(clusters) <- c("P","I","A","N")
+# names(clusters) <- c("P","Mes","A","N")
 
 # Create dataframe of cell IDs and associated subtypes
 subtypes_df <- list()

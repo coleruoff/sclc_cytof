@@ -79,7 +79,7 @@ for(curr_patient in patients_to_use){
 ################################################################################
 # Save figure
 ################################################################################
-tiff(glue("figures/pre_post_tarla_expression_heatmap.tiff"), width=300,height=160, units = "mm", res=1000)
+pdf(glue("figures/pre_post_tarla_expression_heatmap.pdf"), width=10,height=8)
 print(all_ht[[1]]+all_ht[[2]]+all_ht[[3]])
 dev.off()
 

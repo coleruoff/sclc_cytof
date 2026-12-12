@@ -18,11 +18,11 @@ cluster1_heatmap <- function(sce,
   markers_to_remove <- markers_to_use[which(!markers_to_use %in% rownames(sce))]
   
   if(length(markers_to_remove)>0){
-    message(glue("{length(markers_to_remove)} HEATMAP_MARKERS not in all CyTOF runs."))
+    message(glue("{length(markers_to_remove)} HEATMAP1_MARKERS not in all CyTOF runs."))
     
     markers_to_remove <- paste(markers_to_remove,collapse = " ")
     
-    message(glue("Removing {markers_to_remove} from HEATMAP_MARKERS"))
+    message(glue("Removing {markers_to_remove} from HEATMAP1_MARKERS"))
     
     markers_to_use <- markers_to_use[which(markers_to_use %in% rownames(sce))]
   }
@@ -54,6 +54,12 @@ cluster1_heatmap <- function(sce,
   pdf(glue("figures/{experiment_name}_cluster1_expression_heatmap.pdf"), width=10,height=6)
   print(ht)
   dev.off()
+  
+  png(glue("figures/{experiment_name}_cluster1_expression_heatmap.png"), width=10,height=6,units="in",res=300)
+  print(ht)
+  dev.off()
+  
+  
   
   
   

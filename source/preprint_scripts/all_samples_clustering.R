@@ -11,6 +11,10 @@ set.seed(42)
 ################################################################################
 sce <- readRDS("data/cytof_objects/sclc_all_samples_object.rds")
 
+dim(sce)
+
+# sce <- readRDS("results/sce_panel1.rds")
+
 # Reorder factors
 colData(sce)$condition <- factor(colData(sce)$condition, levels=c("normal", "cancer"))
 sce@metadata$experiment_info$condition <- factor(sce@metadata$experiment_info$condition, levels=c("normal", "cancer"))
@@ -23,12 +27,23 @@ state_markers <- readRDS("data/state_markers.rds")
 ################################################################################
 # Cluster cells using FlowSOM then run UMAP
 ################################################################################
-markers_to_use <- state_markers
+# markers_to_use <- state_markers[state_markers %in% rownames(sce)]
 # markers_to_use <- markers_to_use[-which(markers_to_use %in% c("NeuroD1","ASCL1","POU2F3","p-YAP","SLUG","Twist"))]
 
-# Edit return line of function to return SOM
+# markers_to_use <- c("NeuroD1", "PD-L1", "Twist", "DLL3", "Vimentin", "CD44", "E-Cad", "MUC-1", "p-Rb", "CD24", "POU2F3", "ASCL1")
+
+cat(markers_to_use,"\n")
+cat(nrow(sce),"\n")
+cat(ncol(sce),"\n")
+
+# # Edit return line of function to return SOM
 body(cluster)[[23]] <- substitute(return(list("object" = x,"som" = som)))
 
+# markers_to_use <- cleanup_marker_names(markers_to_use)
+
+rownames(sce)
+
+# debugonce(cluster)
 ret_val <- cluster(sce, features = markers_to_use,
                          xdim = 10, ydim = 10, maxK = 20, seed = 42)
 # Unedit function
@@ -36,6 +51,11 @@ body(cluster)[[23]] <- substitute(return(x))
 
 som <- ret_val$som
 sce <- ret_val$object
+
+
+# sce <- CATALYST::cluster(sce, features = markers_to_use,
+#                          xdim = 10, ydim = 10, maxK = 20, seed = 42)
+
 
 sce <- runDR(sce, "UMAP", cells = 5e3, features = markers_to_use)
 
@@ -48,11 +68,12 @@ sce <- runDR(sce, "UMAP", cells = 5e3, features = markers_to_use)
 ################################################################################
 delta_plot <- sce@metadata$delta_area
 
-CATALYST::plotDR(sce, color_by = "meta8")
+CATALYST::plotDR(sce, color_by = "meta9")
 
-CATALYST::plotDR(sce, color_by = "meta6",facet_by = "experiment_id")
 
-CATALYST::plotDR(sce, color_by = "experiment_id")
+CATALYST::plotDR(sce, color_by = "meta12",facet_by = "experiment_id")
+
+# CATALYST::plotDR(sce, color_by = "experiment_id")
 
 # Add new cluster assignments to colData
 colData(sce)$new_clusters <- cluster_ids(sce, "meta8")
@@ -131,14 +152,14 @@ p2 <- ggplot(df)+
 ################################################################################
 # Save figures
 ################################################################################
-tiff("figures/all_samples_cluster.tiff", width=120,height=100, units = "mm", res=1000)
+pdf("figures/all_samples_cluster.pdf", width=12,height=10)
 print(p1)
 dev.off()
 
-tiff("figures/all_samples_normal_vs_cancer_cluster.tiff", width=180,height=100, units = "mm", res=1000)
+pdf("figures/all_samples_normal_vs_cancer_cluster.pdf", width=18,height=10)
 print(p2)
 dev.off()
 
-tiff("figures/all_samples_cluster_delta_plot.tiff", width=180,height=100, units = "mm", res=1000)
+pdf("figures/all_samples_cluster_delta_plot.pdf", width=18,height=10)
 print(delta_plot)
 dev.off()

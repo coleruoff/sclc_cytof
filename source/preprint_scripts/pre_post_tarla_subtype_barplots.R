@@ -131,7 +131,7 @@ p <- ggplot(plot_df)+
         legend.title = element_text(size=12),
         legend.text = element_text(size=12))
 
-tiff("figures/tarla_patient_subtype_barplots.tiff", width=250,height=100, units = "mm", res=1000)
+pdf("figures/tarla_patient_subtype_barplots.pdf", width=10,height=8)
 print(p)
 dev.off()
 

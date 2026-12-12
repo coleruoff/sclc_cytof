@@ -80,7 +80,7 @@ p1 <- ggplot(data = plot_df_long,
 
 p1
 
-tiff(glue("figures/cell_level_alluvial_plot_downsampled_{n_cells}.tiff"), width=500,height=300, units = "mm", res=600)
+pdf(glue("figures/cell_level_alluvial_plot_downsampled_{n_cells}.pdf"), width=10,height=8)
 print(p1)
 dev.off()
 # 

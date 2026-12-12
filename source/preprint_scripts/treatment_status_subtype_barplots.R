@@ -49,7 +49,7 @@ p1 <- ggplot(plot_df)+
         legend.title = element_text(size=20),
         legend.text = element_text(size=18))
 
-tiff("figures/treatment_status_subtype_barplots.tiff", width=140,height=100, units = "mm", res=600)
+pdf("figures/treatment_status_subtype_barplots.pdf", width=10,height=8)
 print(p1)
 dev.off()
 
@@ -124,7 +124,7 @@ p2 <- ggplot(plot_df)+
 
 p2
 
-tiff("figures/treatment_status_patient_barplots.tiff", width=100,height=100, units = "mm", res=1000)
+pdf("figures/treatment_status_patient_barplots.pdf", width=10,height=10)
 print(p2)
 dev.off()
 

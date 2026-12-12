@@ -17,7 +17,7 @@ create_metadata <- function(files,experiment_id){
   # sample information
   data_id <- gsub("_norm_CD45-CD56\\+", "", gsub("\\.fcs$", "", filenames))
   
-  data_id <- sapply(data_id, FUN = function(x) strsplit(x,"/")[[1]][4])
+  data_id <- sapply(data_id, FUN = function(x) strsplit(x,"/")[[1]][5])
   
   data_id <- sapply(data_id, FUN = function(x) strsplit(x,"_")[[1]][1])
   
@@ -33,9 +33,11 @@ create_metadata <- function(files,experiment_id){
 # Read in experiment IDs
 ################################################################################
 
-all_experiments <- list.files("data/cytof_raw_data")
-all_experiments <- all_experiments[-which(all_experiments == "reference_files")]
-all_experiments <- all_experiments[!grepl("old",all_experiments)]
+all_experiments <- list.files("data/cytof_raw_data/preprint_runs/")
+
+# all_experiments <- all_experiments[-length(all_experiments)]
+# all_experiments <- all_experiments[-which(all_experiments == "reference_files")]
+# all_experiments <- all_experiments[!grepl("old",all_experiments)]
 
 ################################################################################
 # Meta-data: marker information
@@ -54,12 +56,12 @@ all_metadata <- list()
 all_files <- c()
 all_flowsets <- list()
 
-curr_experiment <- all_experiments[1]
+curr_experiment <- all_experiments[length(all_experiments)]
 for(curr_experiment in all_experiments){
   curr_experiment_id <- strsplit(curr_experiment, "_")[[1]][2]
   
   # Get fcs file names of current experiment
-  curr_files <- list.files(glue("data/cytof_raw_data/{curr_experiment}"), pattern = "\\.fcs$", full.names = T)
+  curr_files <- list.files(glue("data/cytof_raw_data/preprint_runs/{curr_experiment}"), pattern = "\\.fcs$", full.names = T)
   
   curr_flowSet <- read.flowSet(curr_files, transformation = FALSE, truncate_max_range = FALSE)
   
@@ -68,7 +70,6 @@ for(curr_experiment in all_experiments){
   curr_flowSet_subset <- fsApply(curr_flowSet, function(ff) {
     ff[, markers_to_use]
   })
-  
   
   # Append current flowset
   all_flowsets <- append(all_flowsets,curr_flowSet_subset)
@@ -88,13 +89,13 @@ all_metadata <- do.call(rbind, all_metadata)
 clinical_metadata <- read.csv("data/cytof_metadata.csv")
 
 # Select the clinical metadata rows and cols you want to keep
-clinical_metadata <- clinical_metadata[,2:13]
+clinical_metadata <- clinical_metadata[,1:13]
 
 # Merge file info with metadata by data_id
 all_metadata <- merge(clinical_metadata, all_metadata, by = "data_id")
 
 # Trim filenames in metadata
-all_metadata$filenames <- sapply(all_metadata$filenames, FUN = function(x) strsplit(x, "/")[[1]][[4]])
+all_metadata$filenames <- sapply(all_metadata$filenames, FUN = function(x) strsplit(x, "/")[[1]][[5]])
 
 ################################################################################
 # Check for missing data

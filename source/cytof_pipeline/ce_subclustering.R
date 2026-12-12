@@ -54,7 +54,9 @@ ce_subclustering <- function(sce,
   print(delta_plot)
   dev.off()
   
-  
+  png(glue("figures/{experiment_name}_cluster2_delta_plot.png"), width=6,height=3,units="in",res=300)
+  print(delta_plot)
+  dev.off()
   
 }
 
@@ -119,4 +121,9 @@ cluster2_with_k <- function(sce,
   pdf(glue("figures/{experiment_name}_cancer_enriched_cluster.pdf"), width=6,height=5)
   print(p1)
   dev.off()
+  
+  png(glue("figures/{experiment_name}_cancer_enriched_cluster.png"), width=6,height=5,units="in",res=300)
+  print(p1)
+  dev.off()
+  
 }

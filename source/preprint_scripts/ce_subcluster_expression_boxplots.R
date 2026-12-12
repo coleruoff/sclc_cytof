@@ -50,11 +50,11 @@ p2 <- p2+
 ################################################################################
 # Save figures
 ################################################################################
-tiff(glue("figures/cancer_enriched_cluster_tf_expression_boxplot.tiff"), width=160,height=160, units = "mm", res=1000)
+pdf(glue("figures/cancer_enriched_cluster_tf_expression_boxplot.pdf"), width=8,height=8)
 print(p1)
 dev.off()
 
-tiff(glue("figures/cancer_enriched_cluster_expression_boxplot.tiff"), width=300,height=200, units = "mm", res=1000)
+pdf(glue("figures/cancer_enriched_cluster_expression_boxplot.pdf"), width=10,height=8)
 print(p2)
 dev.off()
 

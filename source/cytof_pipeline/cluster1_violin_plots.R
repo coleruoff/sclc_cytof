@@ -91,11 +91,23 @@ cluster1_violin_plots <- function(sce,
   print(p1)
   dev.off()
   
-  pdf(glue("figures/{experiment_name}_ce_vs_nonce_tf_expression_boxplot.pdf"), width=12,height=10)
+  png(glue("figures/{experiment_name}_cluster_tf_expression_boxplot.png"), width=10,height=10,units="in",res=300)
+  print(p1)
+  dev.off()
+  
+  pdf(glue("figures/{experiment_name}_ce_vs_nonce_tf_expression_boxplot.pdf"), width=20,height=10)
   print(p2)
   dev.off()
   
-  pdf(glue("figures/{experiment_name}_cluster_expression_boxplot.pdf"), width=12,height=10)
+  png(glue("figures/{experiment_name}_ce_vs_nonce_tf_expression_boxplot.png"), width=20,height=10,units="in",res=300)
+  print(p2)
+  dev.off()
+  
+  pdf(glue("figures/{experiment_name}_cluster_expression_boxplot.pdf"), width=20,height=10)
+  print(p3)
+  dev.off()
+  
+  png(glue("figures/{experiment_name}_cluster_expression_boxplot.png"), width=20,height=10,units="in",res=300)
   print(p3)
   dev.off()
   

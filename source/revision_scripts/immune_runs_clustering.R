@@ -30,7 +30,9 @@ state_markers <- state_markers[-which(state_markers == "clv-Caspase3")]
 ################################################################################
 # Cluster cells using FlowSOM then run UMAP
 ################################################################################
-markers_to_use <- state_markers
+markers_to_use <- cleanup_marker_names(state_markers)
+
+markers_to_use <- markers_to_use[markers_to_use%in%rownames(sce)]
 
 # Edit return line of function to return SOM
 body(cluster)[[23]] <- substitute(return(list("object" = x,"som" = som)))
@@ -57,13 +59,14 @@ delta_plot
 
 CATALYST::plotDR(sce, color_by = "meta18")
 
-CATALYST::plotDR(sce, color_by = "meta18",facet_by = "cluster1")
+CATALYST::plotDR(sce, color_by = "meta12")
 
 CATALYST::plotDR(sce, color_by = "patient_id")
 
 CATALYST::plotDR(sce, color_by = "meta18",facet_by = "condition")
 
-CATALYST::plotDR(sce, color_by = "POU2F3")
+CATALYST::plotDR(sce, color_by = "meta12")
+CATALYST::plotDR(sce, color_by = c("SSTR2"))
 
 # Add new cluster assignments to colData
 colData(sce)$cluster1 <- cluster_ids(sce, "meta18")
@@ -104,7 +107,7 @@ saveRDS(cluster_colors, "data/cluster_colors.rds")
 
 # Plot UMAP
 p1 <- ggplot(df)+
-  geom_point(aes(x=x, y=y, color=cluster1),size=.1)+
+  geom_point(aes(x=x, y=y, color=cluster1,),size=.1)+
   xlab("UMAP 1")+
   ylab("UMAP 2")+
   labs(color = "Clusters")+

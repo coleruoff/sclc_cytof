@@ -38,6 +38,6 @@ ht <- Heatmap(t(ht),column_names_rot = 0,col = col_fun,
 ################################################################################
 # Save figure
 ################################################################################
-tiff("figures/normal_subtype_expression_heatmap.tiff", width=200,height=100, units = "mm", res=1000)
+pdf("figures/normal_subtype_expression_heatmap.pdf", width=10,height=8)
 print(ht)
 dev.off()

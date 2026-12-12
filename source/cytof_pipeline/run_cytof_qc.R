@@ -56,6 +56,18 @@ run_cytof_qc <- function(sce = NULL,
   sce <- sce[,sce$experiment_id != "531050"]
   
   ################################################################################
+  # Remove experiments with Fc blocker
+  ################################################################################
+  # sce <- sce[,sce$experiment_id != "565795"]
+  # sce <- sce[,sce$experiment_id != "564087"]
+  
+  sce <- sce[,sce$experiment_id != "565671"]
+  
+  sce <- sce[,sce$experiment_id != "564087"]
+
+  sce <- sce[,sce$experiment_id != "564436"]
+  
+  ################################################################################
   # Fix SC245
   ################################################################################
   
@@ -79,6 +91,13 @@ run_cytof_qc <- function(sce = NULL,
   NSCLC_samples <- c("SC378","SC368","SC404","SC383")
   
   sce <- sce[,!sce$patient_id %in% NSCLC_samples]
+  
+  ################################################################################
+  # Remove samples with SCLC spike ins
+  ################################################################################
+  spike_samples <- c("NORMAL14-1_565671","NORMAL27-1_565795")
+  
+  sce <- sce[,!sce$sample_id %in% spike_samples]
   
   ################################################################################
   # Proportional down-sampling

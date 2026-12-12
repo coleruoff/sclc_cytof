@@ -75,6 +75,6 @@ p
 ################################################################################
 # Save figure
 ################################################################################
-tiff(glue("figures/treatment_status_expression_violinplot.tiff"), width=360,height=200, units = "mm", res=600)
+pdf(glue("figures/treatment_status_expression_violinplot.pdf"), width=10,height=8)
 print(p)
 dev.off()

@@ -60,7 +60,7 @@ p1
 ################################################################################
 # Save figure
 ################################################################################
-tiff("figures/ctc_subtype_sample_proportion_barplots.tiff", width=300,height=100, units = "mm", res=600)
+pdf("figures/ctc_subtype_sample_proportion_barplots.pdf", width=10,height=8)
 print(p1)
 dev.off()
 
@@ -124,7 +124,7 @@ p2
 ################################################################################
 # Save figure
 ################################################################################
-tiff("figures/ctc_subtype_sample_proportion_barplots_tarla.tiff", width=300,height=100, units = "mm", res=600)
+pdf("figures/ctc_subtype_sample_proportion_barplots_tarla.pdf", width=10,height=8)
 print(p2)
 dev.off()
 

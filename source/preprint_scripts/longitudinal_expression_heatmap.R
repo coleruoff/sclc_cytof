@@ -11,10 +11,19 @@ set.seed(42)
 ################################################################################
 ctcs <- readRDS("data/cytof_objects/ctcs_with_subtype.rds")
 
+
 ################################################################################
 # Set up plot data
 ################################################################################
 markers_to_use <- c("ASCL1", "NeuroD1", "POU2F3", "DLL3", "Alcam", "E-Cad", "EpCAM", "MUC-1", "Vimentin", "Twist", "SLUG", "PD-L1", "p-YAP", "CD44", "CD24")
+
+
+# ctcs <- readRDS("data/cytof_objects/immune_runs/immune_runs_ctcs_with_subtype.rds")
+# markers_to_use <- intersect(cleanup_marker_names(markers_to_use),rownames(ctcs))
+# 
+# ctcs$patient_id <- paste0("MDA-",ctcs$patient_id)
+# ctcs$collection_id <- paste0("MDA-",ctcs$collection_id)
+
 
 col_fun = colorRamp2(c(-2, -1, 0, 1, 2), 
                      c("#313695",  # deep blue
@@ -61,7 +70,7 @@ assay(long_data, "exprs") <- t(scale(t(assay(long_data, "exprs"))))
 ################################################################################
 heatmap_list <- list()
 
-long_patients <- c("MDA-SC392","MDA-SC430","MDA-SC293","MDA-SC338","MDA-SC500","MDA-SC454","MDA-SC501","MDA-SC547","MDA-SC254")
+# long_patients <- c("MDA-SC392","MDA-SC430","MDA-SC293","MDA-SC338","MDA-SC500","MDA-SC454","MDA-SC501","MDA-SC547","MDA-SC254")
 
 for(curr_patient in long_patients){
   
@@ -106,7 +115,7 @@ legend_obj <- color_mapping_legend(dummy_ht@ht_list[[1]]@matrix_color_mapping, p
 # Save figure
 ################################################################################
 
-tiff(glue("figures/longitudinal_expression_heatmap.tiff"), width=260,height=150, units = "mm", res=600)
+pdf(glue("figures/longitudinal_expression_heatmap.pdf"), width=10,height=6)
 
 # Draw the heatmaps without legend in a grid
 grid.newpage()

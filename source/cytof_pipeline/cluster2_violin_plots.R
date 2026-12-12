@@ -77,9 +77,19 @@ cluster2_violin_plots <- function(sce,
   print(p1)
   dev.off()
   
+  png(glue("figures/{experiment_name}_cancer_enriched_cluster_tf_expression_boxplot.png"), width=16,height=16,units="in",res=300)
+  print(p1)
+  dev.off()
+  
   pdf(glue("figures/{experiment_name}_cancer_enriched_cluster_expression_boxplot.pdf"), width=16,height=10)
   print(p2)
   dev.off()
+  
+  png(glue("figures/{experiment_name}_cancer_enriched_cluster_expression_boxplot.png"), width=16,height=10,units="in",res=300)
+  print(p2)
+  dev.off()
+  
+  
 }
 
 

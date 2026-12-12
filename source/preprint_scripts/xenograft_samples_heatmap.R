@@ -61,6 +61,6 @@ p1 <- draw(curr_ht)
 ################################################################################
 # Save figure
 ################################################################################
-tiff(glue("figures/xenograft_expression_heatmap.tiff"), width=160,height=100, units = "mm", res=600)
+pdf(glue("figures/xenograft_expression_heatmap.pdf"), width=10,height=8)
 print(p1)
 dev.off()

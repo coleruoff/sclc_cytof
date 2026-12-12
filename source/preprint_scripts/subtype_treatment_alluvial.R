@@ -79,7 +79,7 @@ p1 <- ggplot(data = plot_df_long,
 
 p1
 
-tiff("figures/cell_level_alluvial_plot.tiff", width=400,height=250, units = "mm", res=600)
+pdf("figures/cell_level_alluvial_plot.pdf", width=12,height=8)
 print(p1)
 dev.off()
 ################################################################################
@@ -163,7 +163,7 @@ p2 <- ggplot(data = plot_df_long,
 
 p2
 
-tiff("figures/sample_level_alluvial_plot.tiff", width=500,height=300, units = "mm", res=600)
+pdf("figures/sample_level_alluvial_plot.pdf", width=10,height=8)
 print(p2)
 dev.off()
 
@@ -271,7 +271,7 @@ p3 <- ggplot(data = plot_df_long,
   rremove("legend")
 
 p3
-tiff("figures/patient_level_alluvial_plot.tiff", width=300,height=500, units = "mm", res=600)
+pdf("figures/patient_level_alluvial_plot.pdf", width=10,height=12)
 print(p3)
 dev.off()
 
